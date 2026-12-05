@@ -1,146 +1,134 @@
 
-var canvas;
-var context;
-var timer;
-var paddle;
-var pearls = [];
-var redPearls = [];
-var score = 0;
-
-canvas = document.getElementById("canvas");
-context = canvas.getContext("2d");
-
-// Create player box
-paddle = new GameObject();
-
-paddle.x = canvas.width / 2;
-paddle.y = canvas.height - 40;
-paddle.width = 100;
-paddle.height = 20;
-paddle.color = "black";
-
-// Create cyan pearls
-for(var i = 0; i < 10; i++)
+function GameObject(obj)
 {
-    var pearl = new GameObject();
+    this.x = 0;
+    this.y = 0;
+    this.width = 50;
+    this.height = 50;
+    this.color = "black";
+    this.vx = 0;
+    this.vy = 0;
 
-    pearl.x = Math.random() * (canvas.width - 25) + 12;
-    pearl.y = Math.random() * -canvas.height;
-    pearl.width = 25;
-    pearl.height = 25;
-    pearl.color = "cyan";
-    pearl.vy = Math.random() * 3 + 2;
-
-    pearls.push(pearl);
-}
-
-// Create red pearls
-for(var i = 0; i < 3; i++)
-{
-    var redPearl = new GameObject();
-
-    redPearl.x = Math.random() * (canvas.width - 25) + 12;
-    redPearl.y = Math.random() * -canvas.height;
-    redPearl.width = 25;
-    redPearl.height = 25;
-    redPearl.color = "red";
-    redPearl.vy = Math.random() * 3 + 2;
-
-    redPearls.push(redPearl);
-}
-
-// Move player left and right
-function movePaddle()
-{
-    if(keys["ArrowLeft"] && paddle.x - paddle.width / 2 > 0)
+    if(obj !== undefined)
     {
-        paddle.x -= 7;
-    }
-
-    if(keys["ArrowRight"] && paddle.x + paddle.width / 2 < canvas.width)
-    {
-        paddle.x += 7;
-    }
-}
-
-// Move cyan pearls
-function movePearls()
-{
-    for(var i = 0; i < pearls.length; i++)
-    {
-        pearls[i].y += pearls[i].vy;
-
-        if(pearls[i].y > canvas.height + 25)
+        for(var value in obj)
         {
-            pearls[i].x = Math.random() * (canvas.width - 25) + 12;
-            pearls[i].y = -25;
-            pearls[i].vy = Math.random() * 3 + 2;
-        }
-
-        if(paddle.hitTestObject(pearls[i]))
-        {
-            score++;
-
-            pearls[i].x = Math.random() * (canvas.width - 25) + 12;
-            pearls[i].y = -25;
-            pearls[i].vy = Math.random() * 3 + 2;
+            if(this[value] !== undefined)
+            {
+                this[value] = obj[value];
+            }
         }
     }
-}
 
-// Move red pearls
-function moveRedPearls()
-{
-    for(var i = 0; i < redPearls.length; i++)
+    this.canJump = false;
+    this.jumpHeight = -25;
+
+    this.drawCircle = function()
     {
-        redPearls[i].y += redPearls[i].vy;
+        context.save();
 
-        if(redPearls[i].y > canvas.height + 25)
+        context.fillStyle = this.color;
+        context.beginPath();
+        context.arc(this.x, this.y, this.width / 2, 0, Math.PI * 2);
+        context.closePath();
+        context.fill();
+
+        context.restore();
+    }
+
+    this.drawRect = function()
+    {
+        context.save();
+
+        context.fillStyle = this.color;
+        context.fillRect(
+            this.x - this.width / 2,
+            this.y - this.height / 2,
+            this.width,
+            this.height
+        );
+
+        context.restore();
+    }
+
+    this.move = function()
+    {
+        this.x += this.vx;
+        this.y += this.vy;
+    }
+
+    this.left = function()
+    {
+        return {x:this.x - this.width / 2, y:this.y};
+    }
+
+    this.right = function()
+    {
+        return {x:this.x + this.width / 2, y:this.y};
+    }
+
+    this.top = function()
+    {
+        return {x:this.x, y:this.y - this.height / 2};
+    }
+
+    this.bottom = function()
+    {
+        return {x:this.x, y:this.y + this.height / 2};
+    }
+
+    this.hitTestObject = function(obj)
+    {
+        if(this.left().x <= obj.right().x &&
+           this.right().x >= obj.left().x &&
+           this.top().y <= obj.bottom().y &&
+           this.bottom().y >= obj.top().y)
         {
-            redPearls[i].x = Math.random() * (canvas.width - 25) + 12;
-            redPearls[i].y = -25;
-            redPearls[i].vy = Math.random() * 3 + 2;
+            return true;
         }
 
-        // Reload page if red pearl hits player
-        if(paddle.hitTestObject(redPearls[i]))
+        return false;
+    }
+
+    this.hitTestPoint = function(obj)
+    {
+        if(obj.x >= this.left().x &&
+           obj.x <= this.right().x &&
+           obj.y >= this.top().y &&
+           obj.y <= this.bottom().y)
         {
-            location.reload();
-            return;
+            return true;
+        }
+
+        return false;
+    }
+
+    this.radius = function(newRadius)
+    {
+        if(newRadius == undefined)
+        {
+            return this.width / 2;
+        }
+        else
+        {
+            return newRadius;
         }
     }
-}
 
-// Main animation
-function animate()
-{
-    context.clearRect(0, 0, canvas.width, canvas.height);
-
-    movePaddle();
-    movePearls();
-    moveRedPearls();
-
-    // Draw player
-    paddle.drawRect();
-
-    // Draw cyan pearls
-    for(var i = 0; i < pearls.length; i++)
+    this.drawDebug = function()
     {
-        pearls[i].drawCircle();
+        var size = 5;
+
+        context.save();
+
+        context.fillStyle = "black";
+
+        context.fillRect(this.left().x - size / 2, this.left().y - size / 2, size, size);
+        context.fillRect(this.right().x - size / 2, this.right().y - size / 2, size, size);
+        context.fillRect(this.top().x - size / 2, this.top().y - size / 2, size, size);
+        context.fillRect(this.bottom().x - size / 2, this.bottom().y - size / 2, size, size);
+        context.fillRect(this.x - size / 2, this.y - size / 2, size, size);
+
+        context.restore();
     }
-
-    // Draw red pearls
-    for(var i = 0; i < redPearls.length; i++)
-    {
-        redPearls[i].drawCircle();
-    }
-
-    // Draw score
-    context.fillStyle = "black";
-    context.font = "20px Arial";
-    context.fillText("Score: " + score, 20, 30);
-
-    requestAnimationFrame(animate);
 }
-
-animate();
