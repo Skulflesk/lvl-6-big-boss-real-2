@@ -4,6 +4,7 @@ var context;
 var timer;
 var paddle;
 var pearls = [];
+var redPearls = [];
 var score = 0;
 
 canvas = document.getElementById("canvas");
@@ -18,7 +19,7 @@ paddle.width = 100;
 paddle.height = 20;
 paddle.color = "black";
 
-// Create multiple pearls
+// Create cyan pearls
 for(var i = 0; i < 10; i++)
 {
     var pearl = new GameObject();
@@ -31,6 +32,21 @@ for(var i = 0; i < 10; i++)
     pearl.vy = Math.random() * 3 + 2;
 
     pearls.push(pearl);
+}
+
+// Create red pearls
+for(var i = 0; i < 3; i++)
+{
+    var pearl = new GameObject();
+
+    pearl.x = Math.random() * (canvas.width - 25) + 12;
+    pearl.y = Math.random() * -canvas.height;
+    pearl.width = 25;
+    pearl.height = 25;
+    pearl.color = "red";
+    pearl.vy = Math.random() * 3 + 3;
+
+    redPearls.push(pearl);
 }
 
 // Move player left and right
@@ -47,14 +63,13 @@ function movePaddle()
     }
 }
 
-// Move pearls
+// Move cyan pearls
 function movePearls()
 {
     for(var i = 0; i < pearls.length; i++)
     {
         pearls[i].y += pearls[i].vy;
 
-        // Respawn pearls at the top
         if(pearls[i].y > canvas.height + 25)
         {
             pearls[i].x = Math.random() * (canvas.width - 25) + 12;
@@ -62,7 +77,6 @@ function movePearls()
             pearls[i].vy = Math.random() * 3 + 2;
         }
 
-        // Check for collisions
         if(paddle.hitTestObject(pearls[i]))
         {
             score++;
@@ -74,6 +88,28 @@ function movePearls()
     }
 }
 
+// Move red pearls
+function moveRedPearls()
+{
+    for(var i = 0; i < redPearls.length; i++)
+    {
+        redPearls[i].y += redPearls[i].vy;
+
+        if(redPearls[i].y > canvas.height + 25)
+        {
+            redPearls[i].x = Math.random() * (canvas.width - 25) + 12;
+            redPearls[i].y = -25;
+            redPearls[i].vy = Math.random() * 3 + 3;
+        }
+
+        // Red pearl resets the page
+        if(paddle.hitTestObject(redPearls[i]))
+        {
+            location.reload();
+        }
+    }
+}
+
 // Main animation
 function animate()
 {
@@ -81,14 +117,21 @@ function animate()
 
     movePaddle();
     movePearls();
+    moveRedPearls();
 
     // Draw player
     paddle.drawRect();
 
-    // Draw pearls
+    // Draw cyan pearls
     for(var i = 0; i < pearls.length; i++)
     {
         pearls[i].drawCircle();
+    }
+
+    // Draw red pearls
+    for(var i = 0; i < redPearls.length; i++)
+    {
+        redPearls[i].drawCircle();
     }
 
     // Draw score
