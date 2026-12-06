@@ -15,8 +15,8 @@ paddle = new GameObject();
 
 paddle.x = canvas.width / 2;
 paddle.y = canvas.height - 40;
-paddle.width = 100;
-paddle.height = 20;
+paddle.width = 40;
+paddle.height = 40;
 paddle.color = "black";
 
 // Create cyan pearls
